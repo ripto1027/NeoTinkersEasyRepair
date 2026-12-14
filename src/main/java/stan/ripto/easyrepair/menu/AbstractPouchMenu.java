@@ -6,8 +6,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.ItemHandlerCopySlot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import stan.ripto.easyrepair.util.EasyRepairUtils;
@@ -44,10 +44,11 @@ public abstract class AbstractPouchMenu extends AbstractContainerMenu {
     }
 
     private void setupPouchSlots() {
-        this.pouch.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> {
+        var inv = this.pouch.getCapability(Capabilities.ItemHandler.ITEM);
+        if (inv != null) {
             for (int r = 0; r < this.tier.getRows(); ++r) {
                 for (int c = 0; c < SLOT_COLUMN_COUNT; ++c) {
-                    this.addSlot(new SlotItemHandler(inv, c + r * SLOT_COLUMN_COUNT, INVENTORY_X_BASE + c * SLOT_LENGTH, POUCH_SLOTS_Y_BASE + r * SLOT_LENGTH) {
+                    this.addSlot(new ItemHandlerCopySlot(inv, c + r * SLOT_COLUMN_COUNT, INVENTORY_X_BASE + c * SLOT_LENGTH, POUCH_SLOTS_Y_BASE + r * SLOT_LENGTH) {
                         @Override
                         public boolean mayPlace(@NotNull ItemStack stack) {
                             return EasyRepairUtils.isRepairMaterial(stack.getItem());
@@ -55,7 +56,7 @@ public abstract class AbstractPouchMenu extends AbstractContainerMenu {
                     });
                 }
             }
-        });
+        }
     }
 
     private void addPlayerInventory(Inventory playerInventory) {
@@ -84,7 +85,7 @@ public abstract class AbstractPouchMenu extends AbstractContainerMenu {
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack stack = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        if (slot.hasItem()) {
+        if (slot.hasItem() && slot.mayPickup(player) && slot.getItem() != pouch) {
             ItemStack stack1 = slot.getItem();
             stack = stack1.copy();
             if (index < this.tier.getSize()) {
@@ -107,6 +108,8 @@ public abstract class AbstractPouchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        if (player.level().isClientSide) return true;
+        return player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && stan.ripto.easyrepair.util.repair.RepairHelper.findPouches(serverPlayer).stream().anyMatch(stack -> stack == pouch);
     }
 }

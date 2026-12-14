@@ -1,3 +1,4 @@
 {
-  "type": "easyrepair:pouch_upgrade"
+  "type": "easyrepair:pouch_upgrade",
+  "tier": "III"
 }

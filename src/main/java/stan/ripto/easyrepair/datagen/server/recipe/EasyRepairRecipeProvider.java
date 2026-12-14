@@ -1,23 +1,24 @@
 package stan.ripto.easyrepair.datagen.server.recipe;
 
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Items;
 import stan.ripto.easyrepair.item.EasyRepairItems;
 
-import java.util.function.Consumer;
+import net.minecraft.core.HolderLookup;
+import java.util.concurrent.CompletableFuture;
 
 public class EasyRepairRecipeProvider extends RecipeProvider {
-    public EasyRepairRecipeProvider(PackOutput pOutput) {
-        super(pOutput);
+    public EasyRepairRecipeProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> registries) {
+        super(pOutput, registries);
     }
 
     @SuppressWarnings("NullableProblems")
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> writer) {
+    protected void buildRecipes(RecipeOutput writer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, EasyRepairItems.REPAIR_ITEM_POUCH_I.get())
                 .define('A', Items.LEATHER)
                 .define('B', Items.IRON_INGOT)

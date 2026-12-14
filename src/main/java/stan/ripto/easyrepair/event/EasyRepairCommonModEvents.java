@@ -30,7 +30,7 @@ public class EasyRepairCommonModEvents {
         gen.addProvider(event.includeClient(), new EasyRepairItemModelProvider(output, helper));
         gen.addProvider(event.includeClient(), new EasyRepairLanguageProvider.ENUS(output));
         gen.addProvider(event.includeClient(), new EasyRepairLanguageProvider.JAJP(output));
-        gen.addProvider(event.includeServer(), new EasyRepairRecipeProvider(output));
+        gen.addProvider(event.includeServer(), new EasyRepairRecipeProvider(output, provider));
         gen.addProvider(event.includeServer(), new EasyRepairCuriosDataProvider(output, helper, provider));
         gen.addProvider(event.includeServer(), new ForgeAdvancementProvider(output, provider, helper, List.of(new EasyRepairAdvancementProvider())));
     }
