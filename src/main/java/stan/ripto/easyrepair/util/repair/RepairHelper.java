@@ -3,96 +3,50 @@ package stan.ripto.easyrepair.util.repair;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.items.IItemHandler;
-import slimeknights.tconstruct.library.materials.definition.MaterialId;
+import net.neoforged.fml.ModList;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
 import slimeknights.tconstruct.library.tools.definition.module.material.MaterialRepairToolHook;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IRepairKitItem;
-import stan.ripto.easyrepair.item.EasyRepairItems;
+import stan.ripto.easyrepair.item.AbstractPouchItem;
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotResult;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class RepairHelper {
-    private static final String CURIOS_MOD_ID = "curios";
-
     public static List<ItemStack> findPouches(ServerPlayer player) {
         List<ItemStack> pouches = new ArrayList<>();
-
-        if (ModList.get().isLoaded(CURIOS_MOD_ID)) {
-            CuriosApi.getCuriosInventory(player).ifPresent(curioInv -> {
-                for (SlotResult slot : curioInv.findCurios("pouch")) {
+        if (ModList.get().isLoaded("curios")) {
+            CuriosApi.getCuriosInventory(player).ifPresent(inv -> {
+                for (var slot : inv.findCurios("pouch")) {
                     ItemStack stack = slot.stack();
-                    if (isPouch(stack)) {
-                        pouches.add(stack);
-                    }
+                    if (isPouch(stack)) pouches.add(stack);
                 }
             });
         }
-
-        for (ItemStack invItem : player.getInventory().items) {
-            if (isPouch(invItem)) {
-                pouches.add(invItem);
-            }
+        for (ItemStack stack : player.getInventory().items) {
+            if (isPouch(stack)) pouches.add(stack);
         }
-
         return pouches;
     }
 
     private static boolean isPouch(ItemStack stack) {
-        return !stack.isEmpty() && (stack.is(EasyRepairItems.REPAIR_ITEM_POUCH_I.get()) || stack.is(EasyRepairItems.REPAIR_ITEM_POUCH_II.get()) || stack.is(EasyRepairItems.REPAIR_ITEM_POUCH_III.get()));
+        return !stack.isEmpty() && stack.getItem() instanceof AbstractPouchItem<?>;
     }
 
-    public static List<ItemStack> getRepairItems(IItemHandler handler) {
-        List<ItemStack> list = new ArrayList<>();
-        for (int i = handler.getSlots() - 1; i >= 0; i--) {
-            if (!handler.getStackInSlot(i).isEmpty()) {
-                list.add(handler.getStackInSlot(i));
-            }
+    public static float getBaseRepairAmount(ItemStack stack, ServerLevel level, ToolStack tool) {
+        if (stack.getItem() instanceof IRepairKitItem kit) {
+            var id = kit.getMaterial(stack).getId();
+            if (!MaterialRepairToolHook.canRepairWith(tool, id)) return 0;
+            return MaterialRepairToolHook.repairAmount(tool, id) * kit.getRepairAmount() / MaterialRecipe.INGOTS_PER_REPAIR;
         }
-        return list;
-    }
-
-    public static List<RepairItemData> getRepairItemData(List<ItemStack> stacks, ServerLevel level, ToolStack tool) {
-        List<RepairItemData> repairItemData = new ArrayList<>();
-        int repairAmount = tool.getDamage();
-        for (ItemStack stack : stacks) {
-            if (stack.getItem() instanceof IRepairKitItem kit) {
-                MaterialId id = kit.getMaterial(stack).getId();
-
-                if (MaterialRepairToolHook.canRepairWith(tool, id)) {
-                    float base = MaterialRepairToolHook.repairAmount(tool, id);
-                    float repairPerItem = base * kit.getRepairAmount() / MaterialRecipe.INGOTS_PER_REPAIR;
-                    RepairItemData data = new RepairItemData(stack, repairPerItem, tool, repairAmount);
-                    repairItemData.add(data);
-                    repairAmount -= data.getRepairAmount();
-                    if (repairAmount <= 0) break;
-                }
-
-            } else {
-                Optional<MaterialRecipe> recipes =
-                        level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.MATERIAL.get(), () -> stack, level);
-                if (recipes.isEmpty()) continue;
-
-                MaterialRecipe recipe = recipes.get();
-                MaterialId id = recipe.getMaterial().getId();
-
-                if (MaterialRepairToolHook.canRepairWith(tool, id)) {
-                    float base = MaterialRepairToolHook.repairAmount(tool, id);
-                    float repairPerItem = recipe.scaleRepair(base);
-                    RepairItemData data = new RepairItemData(stack, repairPerItem, tool, repairAmount);
-                    repairItemData.add(data);
-                    repairAmount -= data.getRepairAmount();
-                    if (repairAmount <= 0) break;
-                }
-            }
-        }
-        return repairItemData;
+        var match = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.MATERIAL.get(), () -> stack, level);
+        if (match.isEmpty()) return 0;
+        MaterialRecipe recipe = match.get().value();
+        var id = recipe.getMaterial().getId();
+        if (!MaterialRepairToolHook.canRepairWith(tool, id)) return 0;
+        return recipe.scaleRepair(MaterialRepairToolHook.repairAmount(tool, id));
     }
 }

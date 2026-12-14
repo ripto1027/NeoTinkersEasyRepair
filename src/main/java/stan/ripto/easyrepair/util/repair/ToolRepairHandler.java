@@ -1,69 +1,57 @@
 package stan.ripto.easyrepair.util.repair;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import slimeknights.tconstruct.common.SoundUtils;
 import slimeknights.tconstruct.common.Sounds;
+import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import stan.ripto.easyrepair.datagen.client.lang.TranslateKeys;
 
-import java.util.*;
-
 public class ToolRepairHandler {
-    public static boolean tryRepair(ToolStack toolStack) {
-        ItemStack tool = toolStack.createStack();
-        CompoundTag tag = tool.getOrCreateTag();
-        if (!tag.hasUUID("owner")) return false;
-
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return false;
-
-        ServerPlayer player = server.getPlayerList().getPlayer(tag.getUUID("owner"));
-        if (player == null) return false;
-
-        List<ItemStack> pouches = RepairHelper.findPouches(player);
+    public static boolean tryRepair(ServerPlayer player, ToolStack tool) {
+        var pouches = RepairHelper.findPouches(player);
         if (pouches.isEmpty()) return false;
 
-        List<ItemStack> repairItems = new ArrayList<>();
-        for (ItemStack pouch : pouches) {
-            pouch.getCapability(ForgeCapabilities.ITEM_HANDLER)
-                    .ifPresent(inv -> repairItems.addAll(RepairHelper.getRepairItems(inv)));
+        Item lastMaterial = null;
+        for (var pouch : pouches) {
+            var handler = pouch.getCapability(Capabilities.ItemHandler.ITEM);
+            if (handler == null) continue;
+            for (int slot = handler.getSlots() - 1; slot >= 0 && tool.getDamage() > 0; slot--) {
+                var stack = handler.getStackInSlot(slot);
+                if (stack.isEmpty()) continue;
+                float perItem = RepairItemData.getRepairPerItem(tool,
+                        RepairHelper.getBaseRepairAmount(stack, player.serverLevel(), tool));
+                if (!Float.isFinite(perItem) || perItem <= 0) continue;
+                int count = Math.min(stack.getCount(), (int) Math.ceil(tool.getDamage() / perItem));
+                if (count <= 0) continue;
+                var consumed = handler.extractItem(slot, count, false);
+                if (consumed.isEmpty()) continue;
+                int repair = Math.min(tool.getDamage(), (int) Math.ceil(consumed.getCount() * perItem));
+                ToolDamageUtil.repair(tool, repair);
+                lastMaterial = consumed.getItem();
+            }
+            if (tool.getDamage() == 0) break;
         }
 
-        if (repairItems.isEmpty()) {
+        if (lastMaterial == null) {
             player.sendSystemMessage(Component.translatable(TranslateKeys.POUCH_EMPTY_MESSAGE));
             return false;
         }
 
-        List<RepairItemData> repairItemData = RepairHelper.getRepairItemData(repairItems, player.serverLevel(), toolStack);
-        if (repairItemData.isEmpty()) {
-            player.sendSystemMessage(Component.translatable(TranslateKeys.POUCH_EMPTY_MESSAGE));
+        SoundUtils.playSoundForAll(player, Sounds.SAW.getSound(), 0.8f, 0.8f + 0.4f * player.getRandom().nextFloat());
+        final Item material = lastMaterial;
+        boolean remaining = pouches.stream().anyMatch(pouch -> {
+            var handler = pouch.getCapability(Capabilities.ItemHandler.ITEM);
+            if (handler == null) return false;
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                if (handler.getStackInSlot(slot).is(material)) return true;
+            }
             return false;
-        }
-
-        final Item repairItem = repairItemData.get(repairItemData.size() - 1).getRepairItemStack().getItem();
-
-        for (RepairItemData data : repairItemData) {
-            data.repair();
-        }
-
-        SoundUtils.playSoundForAll(
-                player,
-                Sounds.SAW.getSound(),
-                0.8f,
-                0.8f + 0.4f * player.getRandom().nextFloat()
-        );
-
-        if (repairItems.stream().noneMatch(stack -> stack.is(repairItem))) {
-            player.sendSystemMessage(Component.translatable(TranslateKeys.REPAIR_MATERIAL_EMPTY_MESSAGE));
-        }
-
-        return true;
+        });
+        if (!remaining) player.sendSystemMessage(Component.translatable(TranslateKeys.REPAIR_MATERIAL_EMPTY_MESSAGE));
+        return !tool.isBroken();
     }
 }
