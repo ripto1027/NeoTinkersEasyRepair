@@ -3,7 +3,7 @@ package stan.ripto.easyrepair.datagen.server.curios;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import stan.ripto.easyrepair.TinkersEasyRepair;
 import top.theillusivec4.curios.api.CuriosDataProvider;
 

@@ -6,19 +6,19 @@ import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.common.data.ForgeAdvancementProvider;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.AdvancementProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import stan.ripto.easyrepair.TinkersEasyRepair;
 import stan.ripto.easyrepair.util.PouchTier;
 
 import java.util.*;
 import java.util.function.Consumer;
 
-public class EasyRepairAdvancementProvider implements ForgeAdvancementProvider.AdvancementGenerator {
+public class EasyRepairAdvancementProvider implements AdvancementProvider.AdvancementGenerator {
     @SuppressWarnings("NullableProblems")
     @Override
-    public void generate(HolderLookup.Provider registries, Consumer<Advancement> saver, ExistingFileHelper existingFileHelper) {
+    public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver, ExistingFileHelper existingFileHelper) {
         for (PouchTier tier : PouchTier.values()) {
             if (!tier.equals(PouchTier.I)) {
                 this.createAdvancementBuilder(
@@ -43,6 +43,6 @@ public class EasyRepairAdvancementProvider implements ForgeAdvancementProvider.A
     }
 
     private String getItemName(Item item) {
-        return Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(item)).getPath();
+        return Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)).getPath();
     }
 }

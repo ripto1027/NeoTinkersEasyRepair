@@ -4,7 +4,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.data.ForgeAdvancementProvider;
+import net.neoforged.neoforge.common.data.AdvancementProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -32,7 +32,7 @@ public class EasyRepairCommonModEvents {
         gen.addProvider(event.includeClient(), new EasyRepairLanguageProvider.JAJP(output));
         gen.addProvider(event.includeServer(), new EasyRepairRecipeProvider(output, provider));
         gen.addProvider(event.includeServer(), new EasyRepairCuriosDataProvider(output, helper, provider));
-        gen.addProvider(event.includeServer(), new ForgeAdvancementProvider(output, provider, helper, List.of(new EasyRepairAdvancementProvider())));
+        gen.addProvider(event.includeServer(), new AdvancementProvider(output, provider, helper, List.of(new EasyRepairAdvancementProvider())));
     }
 
 }
