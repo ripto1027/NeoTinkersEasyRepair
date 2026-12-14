@@ -3,24 +3,22 @@ package stan.ripto.easyrepair.event;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.common.data.ForgeAdvancementProvider;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.ForgeAdvancementProvider;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import stan.ripto.easyrepair.TinkersEasyRepair;
 import stan.ripto.easyrepair.datagen.client.item.EasyRepairItemModelProvider;
 import stan.ripto.easyrepair.datagen.client.lang.EasyRepairLanguageProvider;
 import stan.ripto.easyrepair.datagen.server.advancement.EasyRepairAdvancementProvider;
 import stan.ripto.easyrepair.datagen.server.curios.EasyRepairCuriosDataProvider;
 import stan.ripto.easyrepair.datagen.server.recipe.EasyRepairRecipeProvider;
-import stan.ripto.easyrepair.network.EasyRepairNetwork;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-@Mod.EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class EasyRepairCommonModEvents {
     @SubscribeEvent
     public static void onGatherData(GatherDataEvent event) {
@@ -37,9 +35,4 @@ public class EasyRepairCommonModEvents {
         gen.addProvider(event.includeServer(), new ForgeAdvancementProvider(output, provider, helper, List.of(new EasyRepairAdvancementProvider())));
     }
 
-    @SuppressWarnings("unused")
-    @SubscribeEvent
-    public static void onCommonSetup(FMLCommonSetupEvent event) {
-        EasyRepairNetwork.register();
-    }
 }

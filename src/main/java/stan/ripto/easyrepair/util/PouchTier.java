@@ -4,7 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import stan.ripto.easyrepair.TinkersEasyRepair;
 import stan.ripto.easyrepair.item.EasyRepairItems;
 
@@ -33,9 +33,9 @@ public enum PouchTier {
     private final int index;
     private final int size;
     private final Item around;
-    private final RegistryObject<Item> pouchRegistry;
+    private final DeferredHolder<Item, Item> pouchRegistry;
 
-    PouchTier(int index, int size, Item around, RegistryObject<Item> pouchRegistry) {
+    PouchTier(int index, int size, Item around, DeferredHolder<Item, Item> pouchRegistry) {
         this.index = index;
         this.size = size;
         this.around = around;

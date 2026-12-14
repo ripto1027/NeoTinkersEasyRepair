@@ -1,32 +1,19 @@
 package stan.ripto.easyrepair.event;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import stan.ripto.easyrepair.TinkersEasyRepair;
-import stan.ripto.easyrepair.capability.RepairItemPouchIIIInventoryProvider;
-import stan.ripto.easyrepair.capability.RepairItemPouchIIInventoryProvider;
-import stan.ripto.easyrepair.capability.RepairItemPouchIInventoryProvider;
+import stan.ripto.easyrepair.inventory.RepairItemPouchInventory;
 import stan.ripto.easyrepair.item.EasyRepairItems;
 
-@Mod.EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class EasyRepairCommonForgeEvents {
-    private static final ResourceLocation INVENTORY =
-            ResourceLocation.fromNamespaceAndPath(TinkersEasyRepair.MOD_ID, "inventory");
-
     @SubscribeEvent
-    public static void onAttachCapabilities(AttachCapabilitiesEvent<ItemStack> event) {
-        ItemStack stack = event.getObject();
-        if (stack.is(EasyRepairItems.REPAIR_ITEM_POUCH_I.get())) {
-            event.addCapability(INVENTORY, new RepairItemPouchIInventoryProvider());
-
-        } else if (stack.is(EasyRepairItems.REPAIR_ITEM_POUCH_II.get())) {
-            event.addCapability(INVENTORY, new RepairItemPouchIIInventoryProvider());
-
-        } else if (stack.is(EasyRepairItems.REPAIR_ITEM_POUCH_III.get())) {
-            event.addCapability(INVENTORY, new RepairItemPouchIIIInventoryProvider());
-        }
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerItem(Capabilities.ItemHandler.ITEM, (stack, context) -> new RepairItemPouchInventory(stack, 9), EasyRepairItems.REPAIR_ITEM_POUCH_I.get());
+        event.registerItem(Capabilities.ItemHandler.ITEM, (stack, context) -> new RepairItemPouchInventory(stack, 18), EasyRepairItems.REPAIR_ITEM_POUCH_II.get());
+        event.registerItem(Capabilities.ItemHandler.ITEM, (stack, context) -> new RepairItemPouchInventory(stack, 27), EasyRepairItems.REPAIR_ITEM_POUCH_III.get());
     }
 }

@@ -1,6 +1,6 @@
 package stan.ripto.easyrepair.menu;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import stan.ripto.easyrepair.util.PouchTier;
@@ -10,7 +10,7 @@ public class RepairItemPouchIMenu extends AbstractPouchMenu {
         super(EasyRepairMenus.REPAIR_ITEM_POUCH_I.get(), containerId, playerInventory, pouch, PouchTier.I);
     }
 
-    public RepairItemPouchIMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
-        this(containerId, playerInventory, buf.readItem());
+    public RepairItemPouchIMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
+        this(containerId, playerInventory, ItemStack.STREAM_CODEC.decode(buf));
     }
 }

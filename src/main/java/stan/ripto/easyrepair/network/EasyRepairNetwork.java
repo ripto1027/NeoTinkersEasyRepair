@@ -1,26 +1,14 @@
 package stan.ripto.easyrepair.network;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import stan.ripto.easyrepair.TinkersEasyRepair;
 
+@EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class EasyRepairNetwork {
-    public static final String PROTOCOL_VERSION = "1";
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(TinkersEasyRepair.MOD_ID, "main"),
-            () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals
-    );
-
-    public static void register() {
-        int id = -1;
-
-        CHANNEL.registerMessage(
-                ++id,
-                PouchInventoryOpenPacket.class,
-                PouchInventoryOpenPacket::encode,
-                PouchInventoryOpenPacket::decode,
-                PouchInventoryOpenPacket::handle
-        );
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToServer(PouchInventoryOpenPacket.TYPE, PouchInventoryOpenPacket.STREAM_CODEC, PouchInventoryOpenPacket::handle);
     }
 }

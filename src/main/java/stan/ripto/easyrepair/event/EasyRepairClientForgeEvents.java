@@ -2,28 +2,23 @@ package stan.ripto.easyrepair.event;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import stan.ripto.easyrepair.TinkersEasyRepair;
 import stan.ripto.easyrepair.key.EasyRepairKeyMappings;
-import stan.ripto.easyrepair.network.EasyRepairNetwork;
 import stan.ripto.easyrepair.network.PouchInventoryOpenPacket;
 
-@Mod.EventBusSubscriber(
-        modid = TinkersEasyRepair.MOD_ID,
-        bus = Mod.EventBusSubscriber.Bus.FORGE,
-        value = Dist.CLIENT
-)
+@EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID, value = Dist.CLIENT)
 public class EasyRepairClientForgeEvents {
-    @SuppressWarnings("InstantiationOfUtilityClass")
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            while (EasyRepairKeyMappings.OPEN_POUCH_INVENTORY.consumeClick()) {
-                if (Minecraft.getInstance().screen instanceof InventoryScreen) return;
-                EasyRepairNetwork.CHANNEL.sendToServer(new PouchInventoryOpenPacket());
+    public static void onClientTick(ClientTickEvent.Post event) {
+        while (EasyRepairKeyMappings.OPEN_POUCH_INVENTORY.consumeClick()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && !(mc.screen instanceof InventoryScreen)) {
+                PacketDistributor.sendToServer(new PouchInventoryOpenPacket());
             }
         }
     }

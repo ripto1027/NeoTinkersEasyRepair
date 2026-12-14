@@ -1,37 +1,36 @@
 package stan.ripto.easyrepair.network;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import stan.ripto.easyrepair.TinkersEasyRepair;
 import stan.ripto.easyrepair.item.AbstractPouchItem;
 import stan.ripto.easyrepair.util.repair.RepairHelper;
 
-import java.util.List;
-import java.util.function.Supplier;
+public record PouchInventoryOpenPacket() implements CustomPacketPayload {
+    public static final Type<PouchInventoryOpenPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(TinkersEasyRepair.MOD_ID, "open_pouch"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, PouchInventoryOpenPacket> STREAM_CODEC =
+            StreamCodec.unit(new PouchInventoryOpenPacket());
 
-@SuppressWarnings("unused")
-public class PouchInventoryOpenPacket {
-    public static void encode(PouchInventoryOpenPacket packet, FriendlyByteBuf buf) {}
-
-    @SuppressWarnings("InstantiationOfUtilityClass")
-    public static PouchInventoryOpenPacket decode(FriendlyByteBuf buf) {
-        return new PouchInventoryOpenPacket();
+    @Override
+    public Type<PouchInventoryOpenPacket> type() {
+        return TYPE;
     }
 
-    public static void handle(PouchInventoryOpenPacket packet, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            ServerPlayer player = context.get().getSender();
-            if (player == null) return;
-
-            List<ItemStack> pouches = RepairHelper.findPouches(player);
+    public static void handle(PouchInventoryOpenPacket packet, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
+            var pouches = RepairHelper.findPouches(player);
             if (pouches.isEmpty()) return;
-
-            ItemStack pouchStack = pouches.get(0);
-            if (pouchStack.getItem() instanceof AbstractPouchItem<?> pouch) {
-                pouch.openMenu(player.serverLevel(), player, pouchStack);
+            ItemStack stack = pouches.getFirst();
+            if (stack.getItem() instanceof AbstractPouchItem<?> pouch) {
+                pouch.openMenu(player.serverLevel(), player, stack);
             }
         });
-        context.get().setPacketHandled(true);
     }
 }

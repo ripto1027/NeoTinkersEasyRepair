@@ -9,7 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 import stan.ripto.easyrepair.datagen.client.lang.TranslateKeys;
 import stan.ripto.easyrepair.menu.provider.AbstractPouchMenuProvider;
@@ -39,14 +38,14 @@ public class AbstractPouchItem<T extends AbstractPouchMenuProvider> extends Item
     public void openMenu(Level level, Player player, ItemStack pouch) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             T menuProvider = this.function.apply(pouch);
-            NetworkHooks.openScreen(serverPlayer, menuProvider, buf -> buf.writeItem(pouch));
+            serverPlayer.openMenu(menuProvider, buf -> ItemStack.STREAM_CODEC.encode(buf, pouch));
         }
     }
 
     @SuppressWarnings("NullableProblems")
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltips, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, level, tooltips, isAdvanced);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltips, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, context, tooltips, isAdvanced);
 
         tooltips.add(Component.translatable(TranslateKeys.FEATURE_DESCRIPTION));
         tooltips.add(Component.translatable(TranslateKeys.SIZE_DESCRIPTION, this.size));
