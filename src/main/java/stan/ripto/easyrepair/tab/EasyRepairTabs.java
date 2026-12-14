@@ -28,5 +28,13 @@ public class EasyRepairTabs {
         });
 
         TABS.register(bus);
+        bus.addListener(EasyRepairTabs::onBuildCreativeModeTabContents);
+    }
+    private static void onBuildCreativeModeTabContents(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+            event.accept(EasyRepairItems.REPAIR_ITEM_POUCH_I.get());
+            event.accept(EasyRepairItems.REPAIR_ITEM_POUCH_II.get());
+            event.accept(EasyRepairItems.REPAIR_ITEM_POUCH_III.get());
+        }
     }
 }

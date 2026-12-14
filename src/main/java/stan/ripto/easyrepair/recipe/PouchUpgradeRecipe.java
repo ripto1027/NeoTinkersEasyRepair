@@ -65,7 +65,7 @@ public class PouchUpgradeRecipe implements CraftingRecipe {
                 .xmap(name -> new PouchUpgradeRecipe(PouchTier.valueOf(name)), recipe -> recipe.tier.name())
                 .fieldOf("tier");
         private static final StreamCodec<RegistryFriendlyByteBuf, PouchUpgradeRecipe> STREAM_CODEC =
-                ByteBufCodecs.STRING_UTF8.map(name -> new PouchUpgradeRecipe(PouchTier.valueOf(name)), recipe -> recipe.tier.name());
+                ByteBufCodecs.STRING_UTF8.map(name -> new PouchUpgradeRecipe(PouchTier.valueOf(name)), recipe -> recipe.tier.name()).cast();
         @Override
         public MapCodec<PouchUpgradeRecipe> codec() { return CODEC; }
         @Override
