@@ -1,6 +1,13 @@
 package stan.ripto.easyrepair.util.repair;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import stan.ripto.easyrepair.TinkersEasyRepair;
+import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -11,7 +18,29 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import stan.ripto.easyrepair.datagen.client.lang.TranslateKeys;
 
 public class ToolRepairHandler {
-    public static boolean tryRepair(ServerPlayer player, ToolStack tool) {
+    private static final ResourceLocation OWNER = ResourceLocation.fromNamespaceAndPath(TinkersEasyRepair.MOD_ID, "owner");
+
+    public static void rememberOwner(IToolStackView tool, ServerPlayer player) {
+        var data = tool.getPersistentData();
+        UUID owner = data.get(OWNER, (tag, key) -> tag.hasUUID(key) ? tag.getUUID(key) : null);
+        if (!player.getUUID().equals(owner)) {
+            data.put(OWNER, NbtUtils.createUUID(player.getUUID()));
+        }
+    }
+
+    public static boolean tryRepair(ToolStack tool) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || !server.isSameThread()) return false;
+
+        UUID owner = tool.getPersistentData().get(OWNER,
+                (tag, key) -> tag.hasUUID(key) ? tag.getUUID(key) : null);
+        if (owner == null) return false;
+
+        ServerPlayer player = server.getPlayerList().getPlayer(owner);
+        return player != null && tryRepair(player, tool);
+    }
+
+    private static boolean tryRepair(ServerPlayer player, ToolStack tool) {
         var pouches = RepairHelper.findPouches(player);
         if (pouches.isEmpty()) return false;
 

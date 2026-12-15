@@ -4,6 +4,7 @@
   "package": "stan.ripto.easyrepair.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EasyRepairToolStackMixin",
     "EasyRepairDamageMixin"
   ],
   "client": [],
