@@ -6,6 +6,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.fml.ModList;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
+import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
 import slimeknights.tconstruct.library.tools.definition.module.material.MaterialRepairToolHook;
@@ -52,5 +54,14 @@ public class RepairHelper {
         MaterialId id = recipe.getMaterial().getId();
         if (!MaterialRepairToolHook.canRepairWith(tool, id)) return 0;
         return recipe.scaleRepair(MaterialRepairToolHook.repairAmount(tool, id));
+    }
+
+    public static float getRepairPerItem(ToolStack tool, float repairPerItem) {
+        if (!Float.isFinite(repairPerItem) || repairPerItem <= 0) return 0;
+        for (ModifierEntry entry : tool.getModifierList()) {
+            repairPerItem = entry.getHook(ModifierHooks.REPAIR_FACTOR).getRepairFactor(tool, entry, repairPerItem);
+            if (!Float.isFinite(repairPerItem) || repairPerItem <= 0) return 0;
+        }
+        return repairPerItem;
     }
 }

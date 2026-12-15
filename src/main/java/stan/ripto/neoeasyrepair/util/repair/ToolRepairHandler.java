@@ -56,7 +56,7 @@ public class ToolRepairHandler {
             for (int slot = handler.getSlots() - 1; slot >= 0 && tool.getDamage() > 0; slot--) {
                 ItemStack stack = handler.getStackInSlot(slot);
                 if (stack.isEmpty()) continue;
-                float perItem = RepairItemData.getRepairPerItem(tool,
+                float perItem = RepairHelper.getRepairPerItem(tool,
                         RepairHelper.getBaseRepairAmount(stack, player.serverLevel(), tool));
                 if (!Float.isFinite(perItem) || perItem <= 0) continue;
                 int count = Math.min(stack.getCount(), (int) Math.ceil(tool.getDamage() / perItem));
