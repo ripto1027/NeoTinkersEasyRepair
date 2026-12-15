@@ -14,7 +14,7 @@ config="easyrepair.mixin.json"
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[21.1,21.2)"
+versionRange="[21.1.181,21.2)"
 ordering="NONE"
 side="BOTH"
 
