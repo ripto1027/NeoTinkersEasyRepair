@@ -7,6 +7,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerCopySlot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -44,7 +45,7 @@ public abstract class AbstractPouchMenu extends AbstractContainerMenu {
     }
 
     private void setupPouchSlots() {
-        var inv = this.pouch.getCapability(Capabilities.ItemHandler.ITEM);
+        IItemHandler inv = this.pouch.getCapability(Capabilities.ItemHandler.ITEM);
         if (inv != null) {
             for (int r = 0; r < this.tier.getRows(); ++r) {
                 for (int c = 0; c < SLOT_COLUMN_COUNT; ++c) {

@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import stan.ripto.easyrepair.util.PouchTier;
 
@@ -38,8 +39,8 @@ public class PouchUpgradeRecipe implements CraftingRecipe {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack result = getResultItem(registries);
-        var source = input.getItem(4).getCapability(Capabilities.ItemHandler.ITEM);
-        var target = result.getCapability(Capabilities.ItemHandler.ITEM);
+        IItemHandler source = input.getItem(4).getCapability(Capabilities.ItemHandler.ITEM);
+        IItemHandler target = result.getCapability(Capabilities.ItemHandler.ITEM);
         if (source == null || !(target instanceof IItemHandlerModifiable writable)) return ItemStack.EMPTY;
         for (int i = 0; i < source.getSlots(); i++) {
             writable.setStackInSlot(i, source.getStackInSlot(i).copy());

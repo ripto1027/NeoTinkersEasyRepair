@@ -2,15 +2,17 @@ package stan.ripto.easyrepair.event;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import stan.ripto.easyrepair.TinkersEasyRepair;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
+import stan.ripto.easyrepair.TinkersEasyRepair;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @EventBusSubscriber(modid = TinkersEasyRepair.MOD_ID)
@@ -21,9 +23,9 @@ public class EasyRepairServerStartingEvent {
     public static void onServerStarting(ServerStartingEvent event) {
         REPAIR_ITEMS.clear();
         RecipeManager manager = event.getServer().getRecipeManager();
-        var materialRecipes = manager.getAllRecipesFor(TinkerRecipeTypes.MATERIAL.get());
+        List<RecipeHolder<MaterialRecipe>> materialRecipes = manager.getAllRecipesFor(TinkerRecipeTypes.MATERIAL.get());
 
-        for (var holder : materialRecipes) {
+        for (RecipeHolder<MaterialRecipe> holder : materialRecipes) {
             MaterialRecipe recipe = holder.value();
             ItemStack[] stacks = recipe.getIngredient().getItems();
             for (ItemStack stack : stacks) {

@@ -11,6 +11,8 @@ import stan.ripto.easyrepair.TinkersEasyRepair;
 import stan.ripto.easyrepair.item.AbstractPouchItem;
 import stan.ripto.easyrepair.util.repair.RepairHelper;
 
+import java.util.List;
+
 public record PouchInventoryOpenPacket() implements CustomPacketPayload {
     public static final Type<PouchInventoryOpenPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(TinkersEasyRepair.MOD_ID, "open_pouch"));
@@ -25,7 +27,7 @@ public record PouchInventoryOpenPacket() implements CustomPacketPayload {
     public static void handle(PouchInventoryOpenPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
-            var pouches = RepairHelper.findPouches(player);
+            List<ItemStack> pouches = RepairHelper.findPouches(player);
             if (pouches.isEmpty()) return;
             ItemStack stack = pouches.getFirst();
             if (stack.getItem() instanceof AbstractPouchItem<?> pouch) {
