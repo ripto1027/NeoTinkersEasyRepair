@@ -7,7 +7,8 @@ Work-in-progress native NeoForge 1.21.1 port of [Tinkers' Easy Repair](https://g
 - Minecraft 1.21.1, Java 21, NeoForge 21.1.268
 - Neo Tinkers' 3.12.1-v40, Neo Mantle 1.21.0-v29
 - Optional Curios API 9.5.1
-- Original mod ID `easyrepair` retained for item and resource identifiers.
+- Mod ID `neoeasyrepair`; group ID and Java package `stan.ripto.neoeasyrepair`.
+- The previous `easyrepair` namespace is not migrated automatically.
 
 ## Build
 

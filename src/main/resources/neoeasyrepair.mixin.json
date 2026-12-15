@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "stan.ripto.neoeasyrepair.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EasyRepairToolStackMixin",
+    "EasyRepairDamageMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

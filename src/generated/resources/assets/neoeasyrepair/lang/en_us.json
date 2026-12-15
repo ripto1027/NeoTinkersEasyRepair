@@ -1,0 +1,13 @@
+{
+  "curios.identifier.pouch": "Pouch",
+  "item.neoeasyrepair.repair_item_pouch_i": "Repair Item Pouch I",
+  "item.neoeasyrepair.repair_item_pouch_ii": "Repair Item Pouch II",
+  "item.neoeasyrepair.repair_item_pouch_iii": "Repair Item Pouch III",
+  "itemGroup.neoeasyrepair.tab": "Neo Tinkers' Easy Repair",
+  "key.neoeasyrepair.category": "Neo Tinkers' Easy Repair",
+  "key.neoeasyrepair.inventory_open.description": "Open the inventory of the pouch",
+  "message.neoeasyrepair.pouch_empty": "Repair failed. Please check that it contains the correct repair material for the tool you're using.",
+  "message.neoeasyrepair.repair_material_empty": "The repair material for the tool you're using has been used up. Please check your pouches.",
+  "tooltip.neoeasyrepair.feature_description": "Store repair items in this pouch and keep it in your inventory. When a tool breaks, it will be automatically repaired using the items stored inside the pouch.",
+  "tooltip.neoeasyrepair.size_description": "This pouch can store up to %1$d stacks of repair items."
+}

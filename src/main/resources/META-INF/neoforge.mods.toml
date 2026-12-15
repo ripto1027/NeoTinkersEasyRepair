@@ -9,7 +9,7 @@ authors="${mod_authors}"
 description='''Easily repair your Neo Tinkers' tools.'''
 
 [[mixins]]
-config="easyrepair.mixin.json"
+config="neoeasyrepair.mixin.json"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"
