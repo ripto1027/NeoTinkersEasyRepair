@@ -38,7 +38,7 @@ public class EasyRepairAdvancementProvider implements AdvancementProvider.Advanc
                 .parent(ResourceLocation.parse("minecraft:recipes/root"))
                 .addCriterion("has_" + this.getItemName(item), InventoryChangeTrigger.TriggerInstance.hasItems(item))
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipe))
-                .requirements(RequirementsStrategy.OR)
+                .requirements(AdvancementRequirements.Strategy.OR)
                 .rewards(AdvancementRewards.Builder.recipe(recipe));
     }
 
