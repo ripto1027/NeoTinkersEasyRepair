@@ -17,13 +17,43 @@ repositories {
         content { includeGroup 'curse.maven' }
     }
 }
+// The published Neo Mantle jar contains the actual mod jar in a loader wrapper.
+// Use the inner jar directly in development so its classes are on the compile classpath.
+configurations {
+    neoMantleDistribution {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+def neoMantleDirectory = layout.buildDirectory.dir('dependencies/neomantle')
+def neoMantleJar = neoMantleDirectory.map { directory ->
+    directory.file("neomantle-${neomantle_file}.jar")
+}
+def extractNeoMantle = tasks.register('extractNeoMantle', Copy) {
+    from({ zipTree(configurations.neoMantleDistribution.singleFile) }) {
+        include 'META-INF/neomantle/mod/*.jar'
+        eachFile { details -> details.path = "neomantle-${neomantle_file}.jar" }
+        includeEmptyDirs = false
+    }
+    into neoMantleDirectory
+    doLast {
+        if (!neoMantleJar.get().asFile.isFile()) {
+            throw new GradleException('Neo Mantle distribution does not contain the expected inner mod jar.')
+        }
+    }
+}
+
 dependencies {
     implementation "curse.maven:neotinkers-1809650:${neotinkers_file}"
-    implementation "curse.maven:neomantle-1809664:${neomantle_file}"
+    neoMantleDistribution "curse.maven:neomantle-1809664:${neomantle_file}"
+    implementation files(neoMantleJar).builtBy(extractNeoMantle)
     compileOnly "curse.maven:curios-309927:${curios_file}"
     runtimeOnly "curse.maven:curios-309927:${curios_file}"
 }
 neoForge {
+    ideSyncTask extractNeoMantle
     version = neo_version
     parchment {
         minecraftVersion = '1.21.1'
