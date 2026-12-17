@@ -15,7 +15,6 @@ import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import stan.ripto.neoeasyrepair.TinkersEasyRepair;
 import stan.ripto.neoeasyrepair.datagen.client.lang.TranslateKeys;
 
@@ -34,7 +33,7 @@ public class ToolRepairHandler {
         }
     }
 
-    public static boolean tryRepair(ToolStack tool) {
+    public static boolean tryRepair(IToolStackView tool) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null || !server.isSameThread()) return false;
 
@@ -51,7 +50,7 @@ public class ToolRepairHandler {
                 : Optional.empty());
     }
 
-    private static boolean tryRepair(ServerPlayer player, ToolStack tool) {
+    private static boolean tryRepair(ServerPlayer player, IToolStackView tool) {
         List<ItemStack> pouches = RepairHelper.findPouches(player);
         if (pouches.isEmpty()) return false;
 

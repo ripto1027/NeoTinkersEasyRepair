@@ -9,7 +9,7 @@ import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import slimeknights.tconstruct.library.tools.definition.module.material.MaterialRepairToolHook;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.part.IRepairKitItem;
 import stan.ripto.neoeasyrepair.item.AbstractPouchItem;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -39,7 +39,7 @@ public class RepairHelper {
         return !stack.isEmpty() && stack.getItem() instanceof AbstractPouchItem<?>;
     }
 
-    public static float getBaseRepairAmount(ItemStack stack, ToolStack tool) {
+    public static float getBaseRepairAmount(ItemStack stack, IToolStackView tool) {
         if (stack.getItem() instanceof IRepairKitItem kit) {
             MaterialId id = kit.getMaterial(stack).getId();
             if (!MaterialRepairToolHook.canRepairWith(tool, id)) return 0;
@@ -52,7 +52,7 @@ public class RepairHelper {
         return recipe.scaleRepair(MaterialRepairToolHook.repairAmount(tool, id));
     }
 
-    public static float getRepairPerItem(ToolStack tool, float repairPerItem) {
+    public static float getRepairPerItem(IToolStackView tool, float repairPerItem) {
         if (!Float.isFinite(repairPerItem) || repairPerItem <= 0) return 0;
         for (ModifierEntry entry : tool.getModifierList()) {
             repairPerItem = entry.getHook(ModifierHooks.REPAIR_FACTOR).getRepairFactor(tool, entry, repairPerItem);
