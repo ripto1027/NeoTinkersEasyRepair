@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:gold_ingot"
-            ]
+            "items": "minecraft:gold_ingot"
           }
         ]
       },
@@ -30,6 +28,5 @@
     "recipes": [
       "neoeasyrepair:repair_item_pouch_ii"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

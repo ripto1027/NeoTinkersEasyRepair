@@ -8,6 +8,5 @@
   "message.neoeasyrepair.pouch_empty": "修理に失敗しました。使用しているツールに対応した修理素材がポーチに入っているか確認してください。",
   "message.neoeasyrepair.repair_material_empty": "使用しているツールに対応した修理素材が使い切られました。ポーチを確認してください。",
   "tooltip.neoeasyrepair.feature_description": "このポーチに修繕アイテムを入れてインベントリに入れておけばツールが壊れてもポーチ内のアイテムを使用して自動で修理される。",
-  "tooltip.neoeasyrepair.size_description": "このポーチには%1$dスタックの修繕アイテムが入る。",
-  "key.neoeasyrepair.category": "Neo Tinkers' Easy Repair"
+  "tooltip.neoeasyrepair.size_description": "このポーチには%1$dスタックの修繕アイテムが入る。"
 }

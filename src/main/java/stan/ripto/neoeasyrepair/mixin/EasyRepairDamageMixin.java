@@ -18,8 +18,14 @@ public class EasyRepairDamageMixin {
             method = "damage(Lslimeknights/tconstruct/library/tools/nbt/IToolStackView;ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lslimeknights/tconstruct/library/modifiers/ModifierId;)Z",
             at = @At("HEAD")
     )
-    private static void onDamage(IToolStackView tool, int amount, LivingEntity entity, ItemStack stack,
-                                 ModifierId cause, CallbackInfoReturnable<Boolean> cir) {
+    private static void onDamage(
+            IToolStackView tool,
+            int amount,
+            LivingEntity entity,
+            ItemStack stack,
+            ModifierId cause,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
         if (entity instanceof ServerPlayer player) {
             ToolRepairHandler.rememberOwner(tool, player);
         }

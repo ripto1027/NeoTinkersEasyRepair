@@ -13,6 +13,7 @@ import stan.ripto.neoeasyrepair.util.repair.ToolRepairHandler;
 
 @Mixin(value = ToolStack.class, remap = false)
 public abstract class EasyRepairToolStackMixin implements IToolStackView {
+    @SuppressWarnings("NullableProblems")
     @Shadow
     @Override
     public abstract StatsNBT getStats();

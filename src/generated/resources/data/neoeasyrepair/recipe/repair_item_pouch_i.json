@@ -16,8 +16,7 @@
     "ABA"
   ],
   "result": {
-    "id": "neoeasyrepair:repair_item_pouch_i",
-    "count": 1
-  },
-  "show_notification": true
+    "count": 1,
+    "id": "neoeasyrepair:repair_item_pouch_i"
+  }
 }

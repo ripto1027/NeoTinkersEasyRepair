@@ -19,11 +19,13 @@ public record PouchInventoryOpenPacket() implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, PouchInventoryOpenPacket> STREAM_CODEC =
             StreamCodec.unit(new PouchInventoryOpenPacket());
 
+    @SuppressWarnings("NullableProblems")
     @Override
     public Type<PouchInventoryOpenPacket> type() {
         return TYPE;
     }
 
+    @SuppressWarnings("unused")
     public static void handle(PouchInventoryOpenPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;

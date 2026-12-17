@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:diamond"
-            ]
+            "items": "minecraft:diamond"
           }
         ]
       },
@@ -30,6 +28,5 @@
     "recipes": [
       "neoeasyrepair:repair_item_pouch_iii"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

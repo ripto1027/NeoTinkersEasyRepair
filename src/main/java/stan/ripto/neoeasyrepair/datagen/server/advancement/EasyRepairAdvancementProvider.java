@@ -4,6 +4,7 @@ import net.minecraft.advancements.*;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -34,8 +35,9 @@ public class EasyRepairAdvancementProvider implements AdvancementProvider.Advanc
     }
 
     private Advancement.Builder createAdvancementBuilder(Item item, ResourceLocation recipe) {
+
         return Advancement.Builder.recipeAdvancement()
-                .parent(ResourceLocation.parse("minecraft:recipes/root"))
+                .parent(AdvancementSubProvider.createPlaceholder("minecraft:recipes/root"))
                 .addCriterion("has_" + this.getItemName(item), InventoryChangeTrigger.TriggerInstance.hasItems(item))
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipe))
                 .requirements(AdvancementRequirements.Strategy.OR)

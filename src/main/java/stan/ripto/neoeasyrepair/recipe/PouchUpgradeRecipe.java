@@ -15,6 +15,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import stan.ripto.neoeasyrepair.util.PouchTier;
 
+@SuppressWarnings("NullableProblems")
 public class PouchUpgradeRecipe implements CraftingRecipe {
     private final PouchTier tier;
     private final NonNullList<Ingredient> ingredients;
