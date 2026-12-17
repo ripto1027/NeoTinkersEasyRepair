@@ -9,9 +9,12 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerCopySlot;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
+import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
+import slimeknights.tconstruct.library.tools.part.IRepairKitItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import stan.ripto.neoeasyrepair.util.EasyRepairUtils;
 import stan.ripto.neoeasyrepair.util.PouchTier;
 
 @SuppressWarnings("NullableProblems")
@@ -40,22 +43,37 @@ public abstract class AbstractPouchMenu extends AbstractContainerMenu {
         this.tier = tier;
         this.playerInvMoveInt = this.tier.getRows() * SLOT_LENGTH;
 
-        this.setupPouchSlots();
+        IItemHandler handler;
+        if (playerInventory.player.level().isClientSide()) {
+            handler = new ItemStackHandler(tier.getSize()) {
+                @Override
+                public boolean isItemValid(int slot, ItemStack stack) {
+                    return !stack.isEmpty() && stack.canFitInsideContainerItems()
+                            && (stack.getItem() instanceof IRepairKitItem
+                            || MaterialRecipeCache.findRecipe(stack) != MaterialRecipe.EMPTY);
+                }
+            };
+        } else {
+            handler = pouch.getCapability(Capabilities.ItemHandler.ITEM);
+            if (handler == null || handler.getSlots() != tier.getSize()) {
+                throw new IllegalStateException("Missing or invalid pouch inventory");
+            }
+        }
+        this.setupPouchSlots(handler);
         this.addPlayerInventory(playerInventory);
     }
 
-    private void setupPouchSlots() {
-        IItemHandler inv = this.pouch.getCapability(Capabilities.ItemHandler.ITEM);
-        if (inv != null) {
-            for (int r = 0; r < this.tier.getRows(); ++r) {
-                for (int c = 0; c < SLOT_COLUMN_COUNT; ++c) {
-                    this.addSlot(new ItemHandlerCopySlot(inv, c + r * SLOT_COLUMN_COUNT, INVENTORY_X_BASE + c * SLOT_LENGTH, POUCH_SLOTS_Y_BASE + r * SLOT_LENGTH) {
-                        @Override
-                        public boolean mayPlace(@NotNull ItemStack stack) {
-                            return EasyRepairUtils.isRepairMaterial(stack.getItem());
-                        }
-                    });
-                }
+    private void setupPouchSlots(IItemHandler handler) {
+        for (int r = 0; r < this.tier.getRows(); ++r) {
+            for (int c = 0; c < SLOT_COLUMN_COUNT; ++c) {
+                int index = c + r * SLOT_COLUMN_COUNT;
+                this.addSlot(new ItemHandlerCopySlot(handler, index,
+                        INVENTORY_X_BASE + c * SLOT_LENGTH, POUCH_SLOTS_Y_BASE + r * SLOT_LENGTH) {
+                    @Override
+                    public boolean mayPlace(@NotNull ItemStack stack) {
+                        return !stack.isEmpty() && handler.isItemValid(index, stack);
+                    }
+                });
             }
         }
     }

@@ -38,7 +38,7 @@ public class AbstractPouchItem<T extends AbstractPouchMenuProvider> extends Item
     public void openMenu(Level level, Player player, ItemStack pouch) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             T menuProvider = this.function.apply(pouch);
-            serverPlayer.openMenu(menuProvider, buf -> ItemStack.STREAM_CODEC.encode(buf, pouch));
+            serverPlayer.openMenu(menuProvider);
         }
     }
 

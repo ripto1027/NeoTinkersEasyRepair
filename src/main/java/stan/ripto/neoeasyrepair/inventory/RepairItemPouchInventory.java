@@ -12,6 +12,6 @@ public class RepairItemPouchInventory extends ComponentItemHandler {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return EasyRepairUtils.isRepairMaterial(stack.getItem());
+        return stack.isEmpty() || (super.isItemValid(slot, stack) && EasyRepairUtils.isRepairMaterial(stack.getItem()));
     }
 }

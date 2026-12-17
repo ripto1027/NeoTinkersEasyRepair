@@ -2,9 +2,8 @@ package stan.ripto.neoeasyrepair.menu;
 
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.minecraft.world.flag.FeatureFlags;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -17,8 +16,8 @@ public class EasyRepairMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<RepairItemPouchIIMenu>> REPAIR_ITEM_POUCH_II = register("repair_item_pouch_ii", RepairItemPouchIIMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<RepairItemPouchIIIMenu>> REPAIR_ITEM_POUCH_III = register("repair_item_pouch_iii", RepairItemPouchIIIMenu::new);
 
-    public static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(String name, IContainerFactory<T> factory) {
-        return MENUS.register(name, () -> IMenuTypeExtension.create(factory));
+    public static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(String name, MenuType.MenuSupplier<T> factory) {
+        return MENUS.register(name, () -> new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS));
     }
 
     public static void register(IEventBus bus) {
