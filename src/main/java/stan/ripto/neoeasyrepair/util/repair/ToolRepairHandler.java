@@ -20,6 +20,7 @@ import stan.ripto.neoeasyrepair.TinkersEasyRepair;
 import stan.ripto.neoeasyrepair.datagen.client.lang.TranslateKeys;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class ToolRepairHandler {
@@ -27,8 +28,8 @@ public class ToolRepairHandler {
 
     public static void rememberOwner(IToolStackView tool, ServerPlayer player) {
         ModDataNBT data = tool.getPersistentData();
-        UUID owner = data.get(OWNER, (tag, key) -> tag.hasUUID(key) ? tag.getUUID(key) : null);
-        if (!player.getUUID().equals(owner)) {
+        Optional<UUID> owner = getOwner(data);
+        if (!owner.equals(Optional.of(player.getUUID()))) {
             data.put(OWNER, NbtUtils.createUUID(player.getUUID()));
         }
     }
@@ -37,12 +38,17 @@ public class ToolRepairHandler {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null || !server.isSameThread()) return false;
 
-        UUID owner = tool.getPersistentData().get(OWNER,
-                (tag, key) -> tag.hasUUID(key) ? tag.getUUID(key) : null);
-        if (owner == null) return false;
+        Optional<UUID> owner = getOwner(tool.getPersistentData());
+        if (owner.isEmpty()) return false;
 
-        ServerPlayer player = server.getPlayerList().getPlayer(owner);
+        ServerPlayer player = server.getPlayerList().getPlayer(owner.get());
         return player != null && tryRepair(player, tool);
+    }
+
+    private static Optional<UUID> getOwner(ModDataNBT data) {
+        return data.get(OWNER, (tag, key) -> tag.hasUUID(key)
+                ? Optional.of(tag.getUUID(key))
+                : Optional.empty());
     }
 
     private static boolean tryRepair(ServerPlayer player, ToolStack tool) {
